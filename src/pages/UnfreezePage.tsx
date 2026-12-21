@@ -319,7 +319,7 @@ export function UnfreezePage({ network, initialAddress, onAddressChange }: Props
                   </div>
                 </DetailRow>
 
-                {stateData?.error && (
+                {stateData?.error && !stateData.hasLibraries && (
                   <StatusAlert type="error" message={stateData.error} />
                 )}
 
@@ -349,19 +349,23 @@ export function UnfreezePage({ network, initialAddress, onAddressChange }: Props
 
                 <Separator />
 
-                <Button
-                  className="w-full h-12 rounded-full text-[15px] font-bold"
-                  disabled={unfreezeLoading || (!!accountDetails && (!hasState || !!stateData?.error))}
-                  onClick={handleUnfreeze}
-                >
-                  {unfreezeLoading ? (
-                    <><span className="spinner" /> Unfreezing...</>
-                  ) : !isConnected ? (
-                    "Connect Wallet to Unfreeze"
-                  ) : (
-                    "Unfreeze"
-                  )}
-                </Button>
+                {stateData?.hasLibraries && stateData.error ? (
+                  <StatusAlert type="error" message={stateData.error} />
+                ) : (
+                  <Button
+                    className="w-full h-12 rounded-full text-[15px] font-bold"
+                    disabled={unfreezeLoading || (!!accountDetails && (!hasState || !!stateData?.error))}
+                    onClick={handleUnfreeze}
+                  >
+                    {unfreezeLoading ? (
+                      <><span className="spinner" /> Unfreezing...</>
+                    ) : !isConnected ? (
+                      "Connect Wallet to Unfreeze"
+                    ) : (
+                      "Unfreeze"
+                    )}
+                  </Button>
+                )}
               </div>
 
               {status && (
