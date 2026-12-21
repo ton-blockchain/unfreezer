@@ -1,7 +1,7 @@
 // Recover the pre-freeze StateInit: fast path reads the account state at the
 // unfreeze block; the fallback replays in-block transactions in the emulator.
 
-import { Address, Cell, beginCell, loadShardAccount, storeStateInit } from "@ton/core";
+import { Address, Cell, beginCell, loadShardAccount, loadStateInit, storeStateInit } from "@ton/core";
 import type { Transaction as CoreTransaction } from "@ton/core";
 import { getShardAccountCell, toncenterApiKey } from "./toncenter.ts";
 import type { FreezeTxRef, Network, ProgressCallback, StateForUnfreeze } from "./types.ts";
@@ -164,12 +164,23 @@ export async function getStateForUnfreeze(
     error = `State init too big to send from a wallet: ${(sizeBytes / 1024).toFixed(1)} KB, external message limit is 64 KB`;
   }
 
+  // Since global version 18, libraries are not allowed in the StateInit of
+  // external messages, nor in outbound messages of any contract, so no wallet
+  // can deliver this StateInit (ton: crypto/block/transaction.cpp).
+  const libraries = loadStateInit(stateInitCell.beginParse()).libraries;
+  const hasLibraries = !!libraries && libraries.size > 0;
+  if (hasLibraries) {
+    error = "This account cannot be unfrozen: its StateInit contains libraries, " +
+      "and since global version 18 the network rejects messages whose StateInit carries libraries.";
+  }
+
   return {
     stateInitHash,
     stateInitBoc: bocBytes.toString("base64"),
     stateInitCell,
     sizeBits,
     sizeBytes,
+    hasLibraries,
     error,
   };
 }

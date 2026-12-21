@@ -33,5 +33,8 @@ export interface StateForUnfreeze {
   stateInitCell: Cell;
   sizeBits: number;
   sizeBytes: number;
+  /** StateInit carries a libraries dict: since global version 18 no wallet or
+   *  contract can deliver such a StateInit, so the account cannot be unfrozen. */
+  hasLibraries?: boolean;
   error?: string;
 }
