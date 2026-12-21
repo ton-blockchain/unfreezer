@@ -146,7 +146,13 @@ export function UnfreezePage({ network, initialAddress, onAddressChange }: Props
         validUntil: Math.floor(Date.now() / 1000) + 300,
         network: network === "mainnet" ? "-239" : "-3",
         messages: [{
-          address: address.trim(),
+          // Must be non-bounceable: with bounce=true the storage phase runs
+          // before credit, so a frozen account whose debt exceeds
+          // delete_due_limit (1 TON) is deleted before the attached value lands.
+          address: Address.parse(address.trim()).toString({
+            bounceable: false,
+            testOnly: network === "testnet",
+          }),
           amount: toNano(totalAmount.toFixed(9)).toString(),
           stateInit: stateData.stateInitBoc,
         }],
